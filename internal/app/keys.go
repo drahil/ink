@@ -4,8 +4,6 @@ import (
 	"fmt"
 
 	tea "github.com/charmbracelet/bubbletea"
-
-	"github.com/drahil/ink/internal/ui"
 )
 
 func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
@@ -146,32 +144,7 @@ func (m *Model) handleFilesKey(msg tea.KeyMsg) {
 			return
 		}
 
-		if row.Path == m.editor.Path {
-			m.focused = PaneEditor
-			m.cursorVisible = true
-			return
-		}
-
-		pane, ok := m.allOpenedFiles[row.Path]
-		if ok {
-			delete(m.allOpenedFiles, row.Path)
-		} else {
-			content, err := m.project.ReadFile(row.Path)
-			if err != nil {
-				m.status = "could not open: " + row.Path
-				return
-			}
-			pane = ui.NewEditorPane()
-			pane.OpenContent(row.Path, content)
-		}
-
-		if m.editor.Path != "" {
-			m.allOpenedFiles[m.editor.Path] = m.editor
-		}
-		m.editor = pane
-		m.focused = PaneEditor
-		m.cursorVisible = true
-		m.status = m.editorCursorStatus()
+		m.OpenFileByPath(row.Path)
 		return
 	default:
 		if len(msg.Runes) == 0 {

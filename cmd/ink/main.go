@@ -23,7 +23,22 @@ func main() {
 		return
 	}
 
-	model := app.NewModel(*autosaveFlag)
+	root, file := ".", ""
+
+	if arg := flag.Arg(0); arg != "" {
+		info, err := os.Stat(arg)
+		if err == nil && info.IsDir() {
+			root = arg
+		} else {
+			file = arg
+		}
+	}
+
+	model := app.NewModel(root, *autosaveFlag)
+
+	if file != "" {
+        model.OpenFileByPath(file)
+	}
 
 	program := tea.NewProgram(
 		model,

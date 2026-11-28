@@ -31,8 +31,8 @@ type Model struct {
 	allOpenedFiles map[string]ui.EditorPane
 }
 
-func NewModel(autosave bool) Model {
-	store := project.NewStore(".")
+func NewModel(root string, autosave bool) Model {
+	store := project.NewStore(root)
 	items, err := store.ListFiles()
 	status := "ready"
 	if err != nil {
