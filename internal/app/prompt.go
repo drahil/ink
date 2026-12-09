@@ -12,6 +12,7 @@ type promptKind int
 const (
 	promptNone promptKind = iota
 	promptQuit
+	promptClose
 )
 
 type prompt struct {
@@ -37,6 +38,8 @@ func (m *Model) handlePromptKey(msg tea.KeyMsg) tea.Cmd {
 	switch m.prompt.kind {
 	case promptQuit:
 		return m.handleQuitPromptKey(msg)
+	case promptClose:
+		return m.handleClosePromptKey(msg)
 	}
 
 	return nil
@@ -86,6 +89,45 @@ func (m *Model) handleQuitPromptKey(msg tea.KeyMsg) tea.Cmd {
 		return cmd
 	case "n", "N":
 		return tea.Quit
+	case "esc", "ctrl+c", "ctrl+q":
+		m.closePrompt()
+		m.status = m.editorCursorStatus()
+	}
+
+	return nil
+}
+
+func (m *Model) requestClose() tea.Cmd {
+	if m.editor.Path == "" && !m.editor.IsModified {
+		m.status = "no file open"
+		return nil
+	}
+	if !m.editor.IsModified {
+		m.closeCurrentFile()
+		return nil
+	}
+
+	name := m.editor.Path
+	if name == "" {
+		name = "untitled"
+	}
+	m.openPrompt(promptClose, "unsaved changes in 1 file:", []string{name}, "save before closing? (y)es (n)o (esc) cancel")
+	return nil
+}
+
+func (m *Model) handleClosePromptKey(msg tea.KeyMsg) tea.Cmd {
+	switch msg.String() {
+	case "y", "Y":
+		m.closePrompt()
+		cmd := m.save()
+		if cmd == nil {
+			return nil
+		}
+		m.closeAfterSave = m.editor.Path
+		return cmd
+	case "n", "N":
+		m.closePrompt()
+		m.closeCurrentFile()
 	case "esc", "ctrl+c", "ctrl+q":
 		m.closePrompt()
 		m.status = m.editorCursorStatus()

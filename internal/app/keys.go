@@ -29,6 +29,8 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	case "alt+s":
 		return m, m.saveAll()
+	case "ctrl+w":
+		return m, m.requestClose()
 	}
 
 	if m.focused == PaneEditor && m.editor.IsSearchActive {

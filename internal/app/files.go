@@ -1,6 +1,10 @@
 package app
 
-import "github.com/drahil/ink/internal/ui"
+import (
+	"sort"
+
+	"github.com/drahil/ink/internal/ui"
+)
 
 func (m *Model) OpenFileByPath(path string) {
 	relativePath, err := m.project.RelativePath(path)
@@ -35,4 +39,31 @@ func (m *Model) OpenFileByPath(path string) {
 	m.focused = PaneEditor
 	m.cursorVisible = true
 	m.status = m.editorCursorStatus()
+}
+
+func (m *Model) closeCurrentFile() {
+	closed := m.editor.Path
+	if closed == "" {
+		closed = "untitled"
+	}
+
+	if len(m.allOpenedFiles) == 0 {
+		m.editor = ui.NewEditorPane()
+		m.focused = PaneFiles
+		m.status = "closed " + closed
+		return
+	}
+
+	paths := make([]string, 0, len(m.allOpenedFiles))
+	for path := range m.allOpenedFiles {
+		paths = append(paths, path)
+	}
+	sort.Strings(paths)
+
+	next := paths[0]
+	m.editor = m.allOpenedFiles[next]
+	delete(m.allOpenedFiles, next)
+	m.focused = PaneEditor
+	m.cursorVisible = true
+	m.status = "closed " + closed
 }

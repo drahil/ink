@@ -23,6 +23,7 @@ func (m Model) handleAutosave(msg autosaveMsg) (Model, tea.Cmd) {
 func (m Model) handleSaveComplete(msg saveCompleteMsg) (Model, tea.Cmd) {
 	if msg.err != nil {
 		m.quitAfterSave = false
+		m.closeAfterSave = ""
 		m.status = "save failed: " + msg.err.Error()
 		return m, nil
 	}
@@ -31,6 +32,13 @@ func (m Model) handleSaveComplete(msg saveCompleteMsg) (Model, tea.Cmd) {
 		m.markSaved(msg.path)
 	}
 	m.status = "saved " + msg.path
+
+	if m.closeAfterSave != "" && msg.path == m.closeAfterSave {
+		m.closeAfterSave = ""
+		if msg.path == m.editor.Path && !m.editor.IsModified {
+			m.closeCurrentFile()
+		}
+	}
 
 	if m.quitAfterSave && !m.anyModified() {
 		return m, tea.Quit

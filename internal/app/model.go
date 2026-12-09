@@ -28,6 +28,7 @@ type Model struct {
 	autosave       bool
 	prompt         prompt
 	quitAfterSave  bool
+	closeAfterSave string
 	allOpenedFiles map[string]ui.EditorPane
 }
 
